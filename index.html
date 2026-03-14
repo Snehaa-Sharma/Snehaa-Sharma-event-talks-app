@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech Talks 2026</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+      color: #333;
+    }
+
+    header {
+      background: #333;
+      color: #fff;
+      padding: 1rem 0;
+      text-align: center;
+    }
+
+    main {
+      padding: 1rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .search-container {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    #searchInput {
+      padding: 0.5rem;
+      width: 50%;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+    }
+
+    #schedule-container {
+      display: grid;
+      grid-gap: 1.5rem;
+    }
+
+    .talk, .break {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .talk h2 {
+      margin-top: 0;
+    }
+
+    .talk-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    .categories span, .speakers span {
+      background: #eee;
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      margin-right: 0.5rem;
+    }
+
+    .break {
+      text-align: center;
+      font-weight: bold;
+      background: #e0e0e0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Tech Talks 2026</h1>
+    <p>A one-day event filled with technical talks.</p>
+  </header>
+
+  <main>
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="Search by category...">
+    </div>
+    <div id="schedule-container"></div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const scheduleContainer = document.getElementById('schedule-container');
+      const searchInput = document.getElementById('searchInput');
+      const talksData = [
+        {
+          "title": "The Art of Debugging",
+          "speakers": ["John Doe"],
+          "categories": ["Debugging", "Tools"],
+          "duration": 60,
+          "description": "Learn advanced debugging techniques and tools to streamline your development process."
+        },
+        {
+          "title": "Modern CSS Frameworks",
+          "speakers": ["Jane Smith", "Peter Jones"],
+          "categories": ["CSS", "Web Development"],
+          "duration": 60,
+          "description": "A comparative analysis of the most popular CSS frameworks in 2026."
+        },
+        {
+          "title": "Building Scalable APIs with Node.js",
+          "speakers": ["Alice Johnson"],
+          "categories": ["Node.js", "API", "Backend"],
+          "duration": 60,
+          "description": "Best practices for designing and building scalable and maintainable APIs using Node.js."
+        },
+        {
+          "title": "Introduction to Machine Learning",
+          "speakers": ["Bob Williams"],
+          "categories": ["Machine Learning", "AI"],
+          "duration": 60,
+          "description": "A beginner-friendly introduction to the world of machine learning and artificial intelligence."
+        },
+        {
+          "title": "The Power of Serverless",
+          "speakers": ["Charlie Brown", "Lucy van Pelt"],
+          "categories": ["Serverless", "Cloud"],
+          "duration": 60,
+          "description": "Explore the benefits of serverless architecture and how to get started with cloud functions."
+        },
+        {
+          "title": "Frontend Performance Optimization",
+          "speakers": ["Diana Prince"],
+          "categories": ["Frontend", "Performance", "Web Development"],
+          "duration": 60,
+          "description": "Tips and tricks to make your websites faster and more responsive."
+        }
+      ];
+
+      renderSchedule(talksData);
+
+      searchInput.addEventListener('input', () => {
+        const searchTerm = searchInput.value.toLowerCase();
+        const filteredTalks = talksData.filter(talk => 
+          talk.categories.some(category => category.toLowerCase().includes(searchTerm))
+        );
+        renderSchedule(filteredTalks);
+      });
+
+      function renderSchedule(talks) {
+        scheduleContainer.innerHTML = '';
+        let currentTime = new Date();
+        currentTime.setHours(10, 0, 0, 0); 
+
+        talks.forEach((talk, index) => {
+          if (index === 3) {
+            const lunchBreak = createBreakElement('Lunch Break', currentTime);
+            scheduleContainer.appendChild(lunchBreak);
+            currentTime.setHours(currentTime.getHours() + 1);
+          }
+
+          const talkElement = createTalkElement(talk, currentTime);
+          scheduleContainer.appendChild(talkElement);
+
+          currentTime.setHours(currentTime.getHours() + 1);
+          currentTime.setMinutes(currentTime.getMinutes() + 10);
+        });
+      }
+
+      function createTalkElement(talk, time) {
+        const talkElement = document.createElement('div');
+        talkElement.classList.add('talk');
+
+        const startTime = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const endTime = new Date(time.getTime() + talk.duration * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        talkElement.innerHTML = `
+          <div class="talk-meta">
+            <span>${startTime} - ${endTime}</span>
+          </div>
+          <h2>${talk.title}</h2>
+          <div class="talk-meta">
+            <div class="speakers">
+              <strong>Speakers:</strong> ${talk.speakers.map(s => `<span>${s}</span>`).join('')}
+            </div>
+            <div class="categories">
+              <strong>Categories:</strong> ${talk.categories.map(c => `<span>${c}</span>`).join('')}
+            </div>
+          </div>
+          <p>${talk.description}</p>
+        `;
+        return talkElement;
+      }
+
+      function createBreakElement(title, time) {
+        const breakElement = document.createElement('div');
+        breakElement.classList.add('break');
+        
+        const startTime = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const endTime = new Date(time.getTime() + 60 * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        breakElement.innerHTML = `
+          <span>${startTime} - ${endTime}</span>
+          <h3>${title}</h3>
+        `;
+        return breakElement;
+      }
+    });
+  </script>
+</body>
+</html>
